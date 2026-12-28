@@ -1,14 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>StagePlan — Choir &amp; Orchestra Stage Plotter</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <div class="app-shell">
     <!-- LEFT SIDEBAR -->
@@ -136,14 +140,8 @@
       <!-- Top Toolbar -->
       <header class="toolbar">
         <div class="toolbar-left">
-          <input
-            type="text"
-            id="planTitle"
-            class="title-input"
-            value="Concert Stage Plan"
-            aria-label="Stage plan title"
-            placeholder="Enter concert or stage plan title…"
-          />
+          <input type="text" id="planTitle" class="title-input" value="Concert Stage Plan" aria-label="Stage plan title"
+            placeholder="Enter concert or stage plan title…" />
         </div>
 
         <div class="toolbar-center">
@@ -169,9 +167,12 @@
         </div>
 
         <div class="toolbar-right">
-          <button type="button" id="btnResetLayout" class="btn btn-ghost btn-sm" title="Undo manual seat drags">Reset Moves</button>
-          <button type="button" id="btnSaveJson" class="btn btn-secondary btn-sm" title="Save plan as JSON">Save</button>
-          <button type="button" id="btnLoadJson" class="btn btn-secondary btn-sm" title="Load plan from JSON">Load</button>
+          <button type="button" id="btnResetLayout" class="btn btn-ghost btn-sm" title="Undo manual seat drags">Reset
+            Moves</button>
+          <button type="button" id="btnSaveJson" class="btn btn-secondary btn-sm"
+            title="Save plan as JSON">Save</button>
+          <button type="button" id="btnLoadJson" class="btn btn-secondary btn-sm"
+            title="Load plan from JSON">Load</button>
           <input type="file" id="fileLoadJson" accept=".json,application/json" hidden />
           <button type="button" id="btnExportSvg" class="btn btn-secondary btn-sm">SVG</button>
           <button type="button" id="btnExportPng" class="btn btn-primary btn-sm">Export PNG</button>
@@ -182,13 +183,8 @@
       <!-- Interactive Stage Canvas -->
       <div class="canvas-viewport theme-hall" id="canvasViewport">
         <div class="stage-transform-layer" id="stageTransformLayer">
-          <svg
-            id="stageSvg"
-            viewBox="0 0 1400 940"
-            xmlns="http://www.w3.org/2000/svg"
-            role="img"
-            aria-label="Interactive Choir and Orchestra Stage Plan"
-          ></svg>
+          <svg id="stageSvg" viewBox="0 0 1400 940" xmlns="http://www.w3.org/2000/svg" role="img"
+            aria-label="Interactive Choir and Orchestra Stage Plan"></svg>
         </div>
 
         <!-- Hover Tooltip -->
@@ -223,6 +219,9 @@
       <footer class="status-bar">
         <div class="stats-pills" id="statsPills"></div>
         <div class="legend-strip" id="legendStrip"></div>
+        <a class="footer-copyright" href="mailto:alomajaopemipo8@gmail.com" title="Email Opemipo Alomaja">©
+          <script>document.write(new Date().getFullYear());</script> Opemipo Alomaja
+        </a>
       </footer>
     </main>
   </div>
@@ -234,4 +233,5 @@
   <script src="src/layout-engine.js" defer></script>
   <script src="src/app.js" defer></script>
 </body>
+
 </html>
