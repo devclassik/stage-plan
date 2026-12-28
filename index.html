@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>StagePlan — Choir &amp; Orchestra Stage Plotter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -28,9 +31,15 @@
       <section class="control-block">
         <label class="block-label">Ensemble Mode</label>
         <div class="mode-switcher" role="tablist" aria-label="Ensemble mode">
-          <button type="button" class="mode-btn active" data-mode="choir" role="tab" aria-selected="true">Full Choir</button>
-          <button type="button" class="mode-btn" data-mode="orchestra" role="tab" aria-selected="false">Orchestra</button>
-          <button type="button" class="mode-btn" data-mode="combined" role="tab" aria-selected="false">Choir &amp; Orch</button>
+          <button type="button" class="mode-btn active" data-mode="choir" role="tab" aria-selected="true">
+            <span class="mode-icon" aria-hidden="true">♪</span> Full Choir
+          </button>
+          <button type="button" class="mode-btn" data-mode="orchestra" role="tab" aria-selected="false">
+            <span class="mode-icon" aria-hidden="true">🎻</span> Orchestra
+          </button>
+          <button type="button" class="mode-btn" data-mode="combined" role="tab" aria-selected="false">
+            <span class="mode-icon" aria-hidden="true">✦</span> Both
+          </button>
         </div>
       </section>
 

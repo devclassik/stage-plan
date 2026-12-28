@@ -270,10 +270,11 @@
       sections.forEach((sec) => {
         const count = state.counts[sec.id] || 0;
         const row = document.createElement('div');
-        row.className = 'counter-row';
+        row.className = `counter-row${count === 0 ? ' is-zero' : ''}`;
+        row.dataset.rowSection = sec.id;
         row.innerHTML = `
           <div class="counter-info">
-            <span class="color-dot" style="background:${sec.color}"></span>
+            <span class="color-dot" style="background:${sec.color};color:${sec.color}"></span>
             <span class="counter-name" title="${sec.name}">${sec.name}</span>
             <span class="counter-code">${sec.code}</span>
           </div>
@@ -311,6 +312,10 @@
     if (input && Number(input.value) !== clamped) {
       input.value = String(clamped);
     }
+    const row = els.familiesContainer.querySelector(`.counter-row[data-row-section="${sectionId}"]`);
+    if (row) {
+      row.classList.toggle('is-zero', clamped === 0);
+    }
 
     if (sectionId === 'organ') {
       state.includeOrgan = clamped > 0;
@@ -328,6 +333,7 @@
   function renderGrandPiano(prop, theme) {
     const g = svgEl('g', {
       transform: `translate(${prop.x.toFixed(1)}, ${prop.y.toFixed(1)}) rotate(${prop.rotation || 0})`,
+      filter: 'url(#softShadow)',
     });
     const bodyG = svgEl('g', prop.mirror ? { transform: 'scale(-1, 1)' } : {});
     // Classic grand piano silhouette
@@ -373,6 +379,7 @@
   function renderOrganConsole(prop, theme) {
     const g = svgEl('g', {
       transform: `translate(${prop.x.toFixed(1)}, ${prop.y.toFixed(1)}) rotate(${prop.rotation || 0})`,
+      filter: 'url(#softShadow)',
     });
     // Organ console body
     g.appendChild(
@@ -443,6 +450,7 @@
   function renderPodium(podium, theme) {
     const g = svgEl('g', {
       transform: `translate(${podium.x}, ${podium.y})`,
+      filter: 'url(#softShadow)',
     });
     // Podium platform
     g.appendChild(
@@ -492,20 +500,61 @@
     const W = STAGE_CONFIG.viewWidth;
     const H = STAGE_CONFIG.viewHeight;
 
-    // 1. Background & Stage Frame
-    svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, rx: 14, fill: theme.bg }));
+    // 0. SVG Defs: Concert Spotlight, Stage Depth & Soft Shadows
+    const defs = svgEl('defs');
+    const stageGrad = svgEl('radialGradient', { id: 'stageSpotlight', cx: '50%', cy: '46%', r: '62%' });
+    if ((overrideThemeKey || state.theme) === 'hall') {
+      stageGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#2c3347' }));
+      stageGrad.appendChild(svgEl('stop', { offset: '55%', 'stop-color': '#1f2432' }));
+      stageGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#151923' }));
+    } else if ((overrideThemeKey || state.theme) === 'blueprint') {
+      stageGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#163866' }));
+      stageGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#0d2342' }));
+    } else {
+      stageGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#ffffff' }));
+      stageGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#f1f5f9' }));
+    }
+    defs.appendChild(stageGrad);
 
-    // Stage Floor polygon / rounded rect
+    // Subtle glossy bevel overlay for seats
+    const seatSheen = svgEl('radialGradient', { id: 'seatSheen', cx: '32%', cy: '28%', r: '72%' });
+    seatSheen.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.35' }));
+    seatSheen.appendChild(svgEl('stop', { offset: '55%', 'stop-color': '#ffffff', 'stop-opacity': '0' }));
+    seatSheen.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.26' }));
+    defs.appendChild(seatSheen);
+
+    // Drop shadow filter for podium, props, and seats
+    const shadow = svgEl('filter', { id: 'softShadow', x: '-25%', y: '-25%', width: '150%', height: '150%' });
+    shadow.appendChild(svgEl('feDropShadow', { dx: 0, dy: 2.5, stdDeviation: 2.6, 'flood-color': '#000000', 'flood-opacity': '0.35' }));
+    defs.appendChild(shadow);
+
+    svg.appendChild(defs);
+
+    // 1. Background & Stage Frame
+    svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, rx: 18, fill: theme.bg }));
+
+    // Stage Floor with spotlight gradient
     svg.appendChild(
       svgEl('rect', {
         x: 42,
         y: 54,
         width: W - 84,
         height: H - 108,
-        rx: 18,
-        fill: theme.stageFill,
+        rx: 22,
+        fill: 'url(#stageSpotlight)',
         stroke: theme.stageStroke,
         'stroke-width': 2,
+      })
+    );
+
+    // Proscenium / Front Stage Apron Lip Curve
+    svg.appendChild(
+      svgEl('path', {
+        d: `M 96 ${H - 54} Q ${W / 2} ${H - 34} ${W - 96} ${H - 54}`,
+        fill: 'none',
+        stroke: theme.podiumStroke,
+        'stroke-width': 2,
+        opacity: 0.45,
       })
     );
 
@@ -653,15 +702,21 @@
       svg.appendChild(arcsG);
     }
 
-    // 3. Choir Risers
+    // 3. Choir Risers (stepped elevation shading)
     if (currentLayout.risers.length > 0) {
       const risersG = svgEl('g', { class: 'choir-risers' });
-      currentLayout.risers.forEach((r) => {
+      const activeThemeKey = overrideThemeKey || state.theme;
+      currentLayout.risers.forEach((r, idx) => {
+        const stepOpacity = 0.07 + idx * 0.032;
+        const fill =
+          activeThemeKey === 'blueprint'
+            ? `rgba(59, 130, 246, ${(0.08 + idx * 0.035).toFixed(3)})`
+            : `rgba(224, 179, 90, ${stepOpacity.toFixed(3)})`;
         if (r.type === 'arc') {
           risersG.appendChild(
             svgEl('path', {
               d: r.path,
-              fill: theme.riserFill,
+              fill,
               stroke: theme.riserStroke,
               'stroke-width': 1.4,
             })
@@ -673,8 +728,8 @@
               y: r.y,
               width: r.width,
               height: r.height,
-              rx: 6,
-              fill: theme.riserFill,
+              rx: 7,
+              fill,
               stroke: theme.riserStroke,
               'stroke-width': 1.4,
             })
@@ -740,14 +795,22 @@
         );
       }
 
-      // Main seat circle
+      // Main seat circle + glossy tactile bevel
       g.appendChild(
         svgEl('circle', {
           class: 'seat-circle',
           r: seat.radius,
           fill: seat.color,
-          stroke: isSelected ? '#ffffff' : theme.seatStroke,
-          'stroke-width': isSelected ? 2.8 : 1.6,
+          stroke: isSelected ? '#fef08a' : theme.seatStroke,
+          'stroke-width': isSelected ? 2.8 : 1.5,
+          filter: 'url(#softShadow)',
+        })
+      );
+      g.appendChild(
+        svgEl('circle', {
+          r: seat.radius - 0.6,
+          fill: 'url(#seatSheen)',
+          'pointer-events': 'none',
         })
       );
 
