@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StagePlan — Choir &amp; Orchestra Stage Plotter</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" aria-label="Stage Configuration">
+      <div class="brand-header">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 20 C6 10, 22 10, 25 20" />
+            <path d="M6 16 C9 9, 19 9, 22 16" opacity="0.65" />
+            <circle cx="14" cy="22" r="2.2" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <h1>StagePlan</h1>
+          <p class="brand-sub">Choir &amp; Orchestra Designer</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <section class="control-block">
+        <label class="block-label">Ensemble Mode</label>
+        <div class="mode-switcher" role="tablist" aria-label="Ensemble mode">
+          <button type="button" class="mode-btn active" data-mode="choir" role="tab" aria-selected="true">Full Choir</button>
+          <button type="button" class="mode-btn" data-mode="orchestra" role="tab" aria-selected="false">Orchestra</button>
+          <button type="button" class="mode-btn" data-mode="combined" role="tab" aria-selected="false">Choir &amp; Orch</button>
+        </div>
+      </section>
+
+      <!-- Preset Loader -->
+      <section class="control-block">
+        <label class="block-label" for="presetSelect">Quick Preset</label>
+        <select id="presetSelect" class="select-input">
+          <option value="">Choose an ensemble preset…</option>
+        </select>
+      </section>
+
+      <!-- Scrollable Settings & Counters -->
+      <div class="sidebar-scroll">
+        <!-- Formation & Stage Settings -->
+        <details class="accordion" open>
+          <summary class="accordion-header">
+            <span>Stage &amp; Formation</span>
+          </summary>
+          <div class="accordion-body settings-grid">
+            <div class="field choir-only">
+              <label for="choirFormation">Choir Formation</label>
+              <select id="choirFormation" class="select-input">
+                <option value="satb">Traditional SATB (S/A front, T/B back)</option>
+                <option value="balanced">Balanced Arc (S – T – B – A)</option>
+                <option value="wedges">Sectional Wedges (S – A – T – B)</option>
+                <option value="antiphonal">Antiphonal / Double Choir</option>
+              </select>
+            </div>
+
+            <div class="field-row choir-only">
+              <div class="field">
+                <label for="choirTiers">Riser Tiers</label>
+                <select id="choirTiers" class="select-input">
+                  <option value="2">2 Tiers</option>
+                  <option value="3">3 Tiers</option>
+                  <option value="4" selected>4 Tiers</option>
+                  <option value="5">5 Tiers</option>
+                  <option value="6">6 Tiers</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="riserShape">Riser Shape</label>
+                <select id="riserShape" class="select-input">
+                  <option value="curved">Curved Arc</option>
+                  <option value="straight">Straight Rows</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label class="checkbox-row">
+                <input type="checkbox" id="includeOrgan" />
+                <span>Organ (Left)</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="includePiano" checked />
+                <span>Piano (Right)</span>
+              </label>
+            </div>
+
+            <div class="field orchestra-only">
+              <label for="orchestraSeating">Orchestra Seating</label>
+              <select id="orchestraSeating" class="select-input">
+                <option value="american">American (V1/V2 left, Va/Vc right)</option>
+                <option value="european">European / Antiphonal (V1 left, V2 right)</option>
+              </select>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="stageWidthM">Stage Width (m)</label>
+                <input type="number" id="stageWidthM" class="num-input" min="6" max="40" step="1" value="18" />
+              </div>
+              <div class="field">
+                <label for="stageDepthM">Stage Depth (m)</label>
+                <input type="number" id="stageDepthM" class="num-input" min="5" max="30" step="1" value="12" />
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Dynamic Voice & Instrument Families -->
+        <div id="familiesContainer"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" id="btnResetCounts" class="btn btn-ghost btn-sm">Reset Defaults</button>
+        <button type="button" id="btnClearAll" class="btn btn-ghost btn-sm">Clear All</button>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <!-- Top Toolbar -->
+      <header class="toolbar">
+        <div class="toolbar-left">
+          <input
+            type="text"
+            id="planTitle"
+            class="title-input"
+            value="Concert Stage Plan"
+            aria-label="Stage plan title"
+            placeholder="Enter concert or stage plan title…"
+          />
+        </div>
+
+        <div class="toolbar-center">
+          <div class="segmented-group" title="Canvas Theme">
+            <button type="button" class="seg-btn active" data-theme="hall">Hall</button>
+            <button type="button" class="seg-btn" data-theme="light">Light</button>
+            <button type="button" class="seg-btn" data-theme="blueprint">Blueprint</button>
+          </div>
+
+          <div class="toggle-group">
+            <button type="button" id="toggleLabels" class="pill-btn active" title="Show section labels">Labels</button>
+            <button type="button" id="toggleNumbers" class="pill-btn" title="Show seat numbers">Numbers</button>
+            <button type="button" id="toggleGrid" class="pill-btn active" title="Show stage grid">Grid</button>
+            <button type="button" id="toggleSnap" class="pill-btn" title="Snap dragged seats to grid">Snap</button>
+          </div>
+
+          <div class="zoom-group">
+            <button type="button" id="btnZoomOut" class="icon-btn" title="Zoom out">−</button>
+            <span id="zoomLabel" class="zoom-label">100%</span>
+            <button type="button" id="btnZoomIn" class="icon-btn" title="Zoom in">+</button>
+            <button type="button" id="btnZoomFit" class="icon-btn" title="Reset zoom & pan">Fit</button>
+          </div>
+        </div>
+
+        <div class="toolbar-right">
+          <button type="button" id="btnResetLayout" class="btn btn-ghost btn-sm" title="Undo manual seat drags">Reset Moves</button>
+          <button type="button" id="btnSaveJson" class="btn btn-secondary btn-sm" title="Save plan as JSON">Save</button>
+          <button type="button" id="btnLoadJson" class="btn btn-secondary btn-sm" title="Load plan from JSON">Load</button>
+          <input type="file" id="fileLoadJson" accept=".json,application/json" hidden />
+          <button type="button" id="btnExportSvg" class="btn btn-secondary btn-sm">SVG</button>
+          <button type="button" id="btnExportPng" class="btn btn-primary btn-sm">Export PNG</button>
+          <button type="button" id="btnPrint" class="btn btn-ghost btn-sm">Print</button>
+        </div>
+      </header>
+
+      <!-- Interactive Stage Canvas -->
+      <div class="canvas-viewport theme-hall" id="canvasViewport">
+        <div class="stage-transform-layer" id="stageTransformLayer">
+          <svg
+            id="stageSvg"
+            viewBox="0 0 1400 940"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="Interactive Choir and Orchestra Stage Plan"
+          ></svg>
+        </div>
+
+        <!-- Hover Tooltip -->
+        <div id="seatTooltip" class="seat-tooltip" hidden></div>
+
+        <!-- Floating Seat Inspector -->
+        <div id="seatInspector" class="seat-inspector" hidden>
+          <div class="inspector-header">
+            <span class="inspector-dot" id="inspectorDot"></span>
+            <strong id="inspectorTitle">Seat</strong>
+            <button type="button" id="btnCloseInspector" class="icon-btn-sm" aria-label="Close">×</button>
+          </div>
+          <div class="inspector-body">
+            <label for="inspectorLabelInput">Player / Soloist Name</label>
+            <input type="text" id="inspectorLabelInput" class="text-input" placeholder="e.g. Concertmaster, Soloist…" />
+            <label class="checkbox-row">
+              <input type="checkbox" id="inspectorPrincipal" />
+              <span>Highlight as Principal / Leader</span>
+            </label>
+            <div class="inspector-actions">
+              <button type="button" id="btnResetSeatPos" class="btn btn-ghost btn-sm">Reset Seat Position</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="canvas-hint">
+          Drag any seat to adjust placement • Click a seat to label • Scroll or use +/− to zoom
+        </div>
+      </div>
+
+      <!-- Bottom Status & Legend Bar -->
+      <footer class="status-bar">
+        <div class="stats-pills" id="statsPills"></div>
+        <div class="legend-strip" id="legendStrip"></div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Print-only Ensemble Roster Summary -->
+  <section class="print-roster" id="printRoster" aria-hidden="true"></section>
+
+  <script src="src/config.js" defer></script>
+  <script src="src/layout-engine.js" defer></script>
+  <script src="src/app.js" defer></script>
+</body>
+</html>

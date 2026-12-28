@@ -1,0 +1,8 @@
+{
+  "name": "choir-stageplan-app",
+  "version": "1.0.0",
+  "description": "Interactive stage plan designer for Full Choir, Full Orchestra, and Choir & Orchestra ensembles.",
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}
